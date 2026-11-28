@@ -1,10 +1,12 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UpdateUserCommand } from "./command.js";
 import { Id, type IUserRepository, NotAdminException, USER_REPOSITORY_TOKEN, UserExistsException, UserNotFoundException } from "../../../domain/index.js";
-import { Inject } from "@nestjs/common";
+import { Inject, Logger } from "@nestjs/common";
 
 @CommandHandler(UpdateUserCommand)
 export class UpdateUserHandler implements ICommandHandler<UpdateUserCommand, void> {
+    private readonly logger = new Logger(UpdateUserHandler.name);
+
     public constructor(
         @Inject(USER_REPOSITORY_TOKEN)
         private readonly repository: IUserRepository
@@ -27,5 +29,6 @@ export class UpdateUserHandler implements ICommandHandler<UpdateUserCommand, voi
         }
         if (command.displayName) user.changeDisplayName(command.displayName);
         await this.repository.save(user);
+        this.logger.log(`User with login "${user.login}" successfully updated`);
     }
 }
